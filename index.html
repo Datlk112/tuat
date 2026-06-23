@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gặp nhó? 🌸</title>
+  <meta property="og:type" content="website" />
+<meta property="og:title" content="Date with me? 🌸" />
+<meta property="og:description" content="mình có điều muốn hỏi... bấm vào đây nha! 💕" />
+<meta property="og:url" content="https://project-kboxe.vercel.app/" />
+<meta property="og:image" content="https://vantuanle.com/wp-content/uploads/2026/06/gap-nho.webp" />
+
+<meta name="description" content="mình có điều muốn hỏi... bấm vào đây nha! 💕" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffe4ec 0%, #ffd6e7 40%, #fce4f5 100%);
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+    }
+
+    /* Floating petals background */
+    .petal {
+      position: fixed;
+      font-size: 1.2rem;
+      animation: fall linear infinite;
+      pointer-events: none;
+      opacity: 0.5;
+      z-index: 0;
+    }
+    @keyframes fall {
+      0%   { transform: translateY(-60px) rotate(0deg); opacity: 0.5; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* Card */
+    .card {
+      background: #fff8fb;
+      border-radius: 24px;
+      box-shadow: 0 8px 40px rgba(220, 80, 120, 0.13), 0 2px 8px rgba(0,0,0,0.06);
+      padding: 44px 36px 36px;
+      width: 360px;
+      min-height: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 10;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .card.hidden { opacity: 0; pointer-events: none; transform: scale(0.96); }
+
+    /* Stage management */
+    .stage { display: none; flex-direction: column; align-items: center; width: 100%; }
+    .stage.active { display: flex; }
+
+    /* --- STAGE 1 --- */
+    .s1-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: #c0396b;
+      text-align: center;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+    .s1-emoji { font-size: 1.5rem; }
+    .s1-sub {
+      font-size: 0.85rem;
+      color: #d48fa9;
+      margin-bottom: 32px;
+      text-align: center;
+      font-style: italic;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #e8547a, #c0396b);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 48px;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 18px rgba(192, 57, 107, 0.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(192, 57, 107, 0.4); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+    /* --- STAGE 2 --- */
+    .s2-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.55rem;
+      color: #c0396b;
+      text-align: center;
+      margin-bottom: 22px;
+      line-height: 1.3;
+    }
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #c07090;
+      margin-bottom: 8px;
+      align-self: flex-start;
+    }
+
+    /* Calendar */
+    .calendar { width: 100%; margin-bottom: 18px; }
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .cal-month {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #c0396b;
+    }
+    .cal-nav {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #e8547a;
+      font-size: 1.1rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+    .cal-nav:hover { background: #ffd6e7; }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      text-align: center;
+    }
+    .cal-day-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: #c07090;
+      padding: 3px 0;
+    }
+    .cal-day {
+      font-size: 0.78rem;
+      color: #555;
+      padding: 5px 2px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      border: none;
+      background: none;
+      font-family: 'Inter', sans-serif;
+    }
+    .cal-day:hover:not(.empty):not(.past) { background: #ffd6e7; color: #c0396b; }
+    .cal-day.selected { background: #e8547a; color: #fff; font-weight: 600; }
+    .cal-day.today { color: #e8547a; font-weight: 600; }
+    .cal-day.past { color: #ddd; cursor: not-allowed; }
+    .cal-day.empty { cursor: default; }
+
+    /* Time slots */
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+    .time-btn {
+      font-size: 0.72rem;
+      padding: 7px 2px;
+      border-radius: 8px;
+      border: 1.5px solid #f0c0d4;
+      background: #fff;
+      color: #c0396b;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .time-btn:hover { border-color: #e8547a; background: #fff0f5; }
+    .time-btn.selected { background: #e8547a; color: #fff; border-color: #e8547a; }
+
+    /* --- STAGE 3 --- */
+    .s3-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.55rem;
+      color: #c0396b;
+      text-align: center;
+      margin-bottom: 24px;
+      line-height: 1.3;
+    }
+    .activity-grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 10px;
+      width: 100%;
+      margin-bottom: 24px;
+    }
+    .activity-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 1.5px solid #f0c0d4;
+      background: #fff;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #c0396b;
+      transition: all 0.2s;
+      text-align: left;
+    }
+    .activity-btn .icon { font-size: 1.6rem; }
+    .activity-btn:hover { border-color: #e8547a; background: #fff0f5; transform: translateX(4px); }
+    .activity-btn.selected { background: linear-gradient(135deg, #ffeaf0, #ffd6e7); border-color: #e8547a; }
+
+    /* --- STAGE 4 --- */
+    .s4-yay {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.6rem;
+      font-weight: 600;
+      color: #c0396b;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .s4-hearts { font-size: 1.5rem; margin-bottom: 26px; }
+    .summary-box {
+      background: #fff;
+      border: 1.5px solid #f0c0d4;
+      border-radius: 16px;
+      padding: 18px 22px;
+      width: 100%;
+      margin-bottom: 22px;
+    }
+    .summary-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 0;
+      font-size: 0.9rem;
+      color: #444;
+      font-weight: 500;
+    }
+    .summary-row:not(:last-child) { border-bottom: 1px solid #fce4f0; }
+    .summary-icon { font-size: 1.2rem; }
+    .s4-msg {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: #c0396b;
+      font-size: 1.05rem;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .s4-footnote {
+      font-size: 0.68rem;
+      color: #c0a0b0;
+      text-align: center;
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    /* Divider */
+    .divider {
+      width: 40px;
+      height: 2px;
+      background: linear-gradient(90deg, #ffd6e7, #e8547a, #ffd6e7);
+      border-radius: 2px;
+      margin: 6px auto 18px;
+    }
+  </style>
+</head>
+<body>
+
+<script>
+  const petals = ['🌸','🌷','🌺','💮','🏵️'];
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = petals[Math.floor(Math.random() * petals.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.fontSize = (0.8 + Math.random() * 0.9) + 'rem';
+    p.style.animationDuration = (6 + Math.random() * 8) + 's';
+    p.style.animationDelay = (Math.random() * 8) + 's';
+    document.body.appendChild(p);
+  }
+</script>
+
+<div class="card" id="card">
+
+  <div class="stage active" id="stage1">
+    <div class="s1-emoji">🌸</div>
+    <div class="divider"></div>
+    <div class="s1-title">Gặp nhó?</div>
+    <p class="s1-sub">anh có điều muốn hỏi...</p>
+    <button class="btn-primary" onclick="goStage(2)">Đồng ý</button>
+  </div>
+
+  <div class="stage" id="stage2">
+    <div class="s2-title">Vậy... khi nào<br>em rảnh? 🗓️✨</div>
+
+    <div class="section-label">Chọn ngày</div>
+    <div class="calendar" id="calendar">
+      <div class="cal-header">
+        <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
+        <div class="cal-month" id="calMonthLabel"></div>
+        <button class="cal-nav" onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <div class="section-label">Mấy giờ?</div>
+    <div class="time-grid" id="timeGrid">
+      <button class="time-btn" onclick="selectTime(this)">12:00 PM</button>
+      <button class="time-btn" onclick="selectTime(this)">1:00 PM</button>
+      <button class="time-btn" onclick="selectTime(this)">2:00 PM</button>
+      <button class="time-btn" onclick="selectTime(this)">3:00 PM</button>
+      <button class="time-btn" onclick="selectTime(this)">4:00 PM</button>
+      <button class="time-btn" onclick="selectTime(this)">5:00 PM</button>
+      <button class="time-btn" onclick="selectTime(this)">6:00 PM</button>
+      <button class="time-btn" onclick="selectTime(this)">6:30 PM</button>
+      <button class="time-btn" onclick="selectTime(this)">7:00 PM</button>
+      <button class="time-btn" onclick="selectTime(this)">7:30 PM</button>
+      <button class="time-btn" onclick="selectTime(this)">8:00 PM</button>
+      <button class="time-btn" onclick="selectTime(this)">8:30 PM</button>
+    </div>
+
+    <button class="btn-primary" onclick="confirmDate()">Đặt lịch hẹn 💕</button>
+  </div>
+
+  <div class="stage" id="stage3">
+    <div class="s3-title">Em muốn<br>đi đâu? 🎉</div>
+    <div class="activity-grid">
+      <button class="activity-btn" onclick="selectActivity(this, 'Đi xem phim')">
+        <span class="icon">🎬</span>
+        <span>Đi xem phim</span>
+      </button>
+      <button class="activity-btn" onclick="selectActivity(this, 'Đi ăn')">
+        <span class="icon">🍜</span>
+        <span>Đi ăn</span>
+      </button>
+      <button class="activity-btn" onclick="selectActivity(this, 'Cả hai! 🎉')">
+        <span class="icon">✨</span>
+        <span>Cả hai!</span>
+      </button>
+    </div>
+    <button class="btn-primary" id="btn-submit" onclick="confirmActivity()">Tiếp theo 💕</button>
+  </div>
+
+  <div class="stage" id="stage4">
+    <div class="s4-yay">YAY!!</div>
+    <div class="s4-hearts">💕🌸</div>
+    <div class="summary-box">
+      <div class="summary-row">
+        <span class="summary-icon">📅</span>
+        <span id="sumDate">–</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-icon">⏰</span>
+        <span id="sumTime">–</span>
+      </div>
+      <div class="summary-row" id="sumActivityRow1">
+        <span class="summary-icon">🎬</span>
+        <span id="sumActivity1">–</span>
+      </div>
+      <div class="summary-row" id="sumActivityRow2" style="display:none;">
+        <span class="summary-icon">🍜</span>
+        <span id="sumActivity2">–</span>
+      </div>
+    </div>
+    <div class="s4-msg">See ya 🌹✨</div>
+ 
+  </div>
+
+</div>
+
+<script>
+  // State
+  let selectedDate = null;
+  let selectedTime = null;
+  let selectedActivity = null;
+
+  // Calendar
+  const today = new Date();
+  let calYear = today.getFullYear();
+  let calMonth = today.getMonth();
+
+  const viMonths = ['Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5','Tháng 6','Tháng 7','Tháng 8','Tháng 9','Tháng 10','Tháng 11','Tháng 12'];
+  const viDays = ['CN','T2','T3','T4','T5','T6','T7'];
+  const viDaysFull = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+  const viMonthsFull = ['tháng 1','tháng 2','tháng 3','tháng 4','tháng 5','tháng 6','tháng 7','tháng 8','tháng 9','tháng 10','tháng 11','tháng 12'];
+
+  function renderCalendar() {
+    const label = document.getElementById('calMonthLabel');
+    label.textContent = viMonths[calMonth] + ' ' + calYear;
+
+    const grid = document.getElementById('calGrid');
+    grid.innerHTML = '';
+
+    // Day headers
+    viDays.forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'cal-day-label';
+      el.textContent = d;
+      grid.appendChild(el);
+    });
+
+    const firstDay = new Date(calYear, calMonth, 1).getDay();
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+      const el = document.createElement('button');
+      el.className = 'cal-day empty';
+      grid.appendChild(el);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const el = document.createElement('button');
+      el.className = 'cal-day';
+      el.textContent = d;
+
+      const thisDate = new Date(calYear, calMonth, d);
+      const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+      if (thisDate < todayMidnight) {
+        el.classList.add('past');
+      } else if (thisDate.getTime() === todayMidnight.getTime()) {
+        el.classList.add('today');
+      }
+
+      if (selectedDate &&
+          selectedDate.getFullYear() === calYear &&
+          selectedDate.getMonth() === calMonth &&
+          selectedDate.getDate() === d) {
+        el.classList.add('selected');
+      }
+
+      el.onclick = () => {
+        if (el.classList.contains('past')) return;
+        selectedDate = new Date(calYear, calMonth, d);
+        renderCalendar();
+      };
+      grid.appendChild(el);
+    }
+  }
+
+  function changeMonth(dir) {
+    calMonth += dir;
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    if (calMonth < 0)  { calMonth = 11; calYear--; }
+    renderCalendar();
+  }
+
+  function selectTime(btn) {
+    document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedTime = btn.textContent;
+  }
+
+  function confirmDate() {
+    if (!selectedDate) { alert('Em chưa chọn ngày nha! 🌸'); return; }
+    if (!selectedTime) { alert('Em chưa chọn giờ nha! ⏰'); return; }
+    goStage(3);
+  }
+
+  function selectActivity(btn, name) {
+    document.querySelectorAll('.activity-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedActivity = name;
+  }
+
+  function confirmActivity() {
+    if (!selectedActivity) { alert('Chọn một cái đi nào!'); return; }
+
+    // Fill summary
+    const weekday = viDaysFull[selectedDate.getDay()];
+    const dateStr = weekday + ', ' + selectedDate.getDate() + ' ' + viMonthsFull[selectedDate.getMonth()] + ' ' + selectedDate.getFullYear();
+    document.getElementById('sumDate').textContent = dateStr;
+    document.getElementById('sumTime').textContent = selectedTime;
+
+    const row2 = document.getElementById('sumActivityRow2');
+    if (selectedActivity === 'Cả hai! 🎉') {
+      document.getElementById('sumActivity1').textContent = 'Đi xem phim';
+      document.getElementById('sumActivityRow1').querySelector('.summary-icon').textContent = '🎬';
+      row2.style.display = 'flex';
+      document.getElementById('sumActivity2').textContent = 'Đi ăn';
+    } else {
+      document.getElementById('sumActivity1').textContent = selectedActivity;
+      document.getElementById('sumActivityRow1').querySelector('.summary-icon').textContent =
+        selectedActivity === 'Đi xem phim' ? '🎬' : '🍜';
+      row2.style.display = 'none';
+    }
+
+    // Xử lý gửi Formspree bằng Fetch API
+    const submitBtn = document.getElementById('btn-submit');
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = 'Đang gửi... 💕';
+    submitBtn.disabled = true;
+
+    const formData = new FormData();
+    formData.append('Ngày hẹn', dateStr);
+    formData.append('Giờ hẹn', selectedTime);
+    formData.append('Hoạt động', selectedActivity);
+
+    fetch('https://formspree.io/f/xrewbkbl', {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'Accept': 'application/json'
+      }
+    }).then(response => {
+      // Thành công, chuyển sang màn hình Yay
+      goStage(4);
+    }).catch(error => {
+      console.error('Lỗi khi gửi form:', error);
+      // Kể cả lỗi mạng thì vẫn cứ chuyển màn hình cho mượt
+      goStage(4); 
+    }).finally(() => {
+      submitBtn.textContent = originalText;
+      submitBtn.disabled = false;
+    });
+  }
+
+  function goStage(n) {
+    document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+    document.getElementById('stage' + n).classList.add('active');
+  }
+
+  // Init
+  renderCalendar();
+</script>
+</body>
+</html>
